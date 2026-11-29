@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#080d18;color:white;
+  font-family:Arial,sans-serif;
+  display:flex;justify-content:center;
+  min-height:100vh;
+}
+main{width:100%;max-width:500px;padding:25px}
+header{text-align:center;margin:35px 0}
+.logo{font-size:45px}
+h1{color:#38bdf8;letter-spacing:4px}
+p{color:#9caec5}
+.chat{
+  background:#111c30;border:1px solid #263c59;
+  border-radius:18px;padding:20px;margin-top:30px
+}
+input{
+  width:100%;padding:16px;border-radius:12px;
+  border:1px solid #29415f;background:#081323;
+  color:white;font-size:16px;margin-top:12px
+}
+button{
+  width:100%;padding:15px;margin-top:15px;
+  border:0;border-radius:12px;
+  background:#168eea;color:white;
+  font-weight:bold;font-size:16px
+}
+small{display:block;text-align:center;color:#71849e;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">✦</div>
+<h1>NEXUS AI</h1>
+<p>Votre assistant intelligent créé par : Victor 😁🤪</p>
+</header>
+<section class="chat">
+<h2>Bienvenue 👋</h2>
+<p>Choisis un pseudo pour commencer à discuter.</p>
+<input id="pseudo" maxlength="20" placeholder="Votre pseudo">
+<button onclick="startChat()">Commencer à discuter</button>
+</section>
+<small> NEXUS AI · Assistant communautaire</small>
+</main>
+<script>
+function startChat(){
+ const pseudo=document.getElementById("pseudo").value.trim();
+ if(!pseudo){alert("Entre un pseudo !");return;}
+ alert("Bienvenue "+pseudo+" ! La messagerie arrive bientôt.");
+}
+</script>
+</body>
+</html>
