@@ -260,11 +260,12 @@ export default async (req) => {
     }, 400);
 
     } catch (error) {
-    console.error("Erreur NEXUS AI :", error);
+  console.error("Erreur NEXUS AI :", error);
 
-    return json({
-      error: "Erreur du serveur. Réessaie plus tard."
-    }, 500);
+  return json({
+    error: "Erreur du serveur",
+    details: error instanceof Error
+      ? error.message
+      : String(error)
+  }, 500);
   }
-};
-        
