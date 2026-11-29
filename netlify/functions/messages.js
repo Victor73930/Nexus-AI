@@ -1,23 +1,53 @@
 
-exports.handler = async function(event) {
-  const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
-  };
+import { getStore } from "@netlify/blobs";
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 200, headers, body: "" };
+export const handler = async (event) => {
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 405,
+      body: JSON.stringify({ error: "Méthode non autorisée" })
+    };
   }
 
-  return {
-    statusCode: 200,
-    headers,
-    body: JSON.stringify({
-      success: true,
-      message: "NEXUS AI server is online!",
-      messages: []
-    })
-  };
+  try {
+    const { pseudo, message } = JSON.parse(event.body || "{}");
+
+    if (
+      typeof pseudo !== "string" ||
+      typeof message !== "string" ||
+      !pseudo.trim() ||
+      !message.trim() ||
+      pseudo.length > 30 ||
+      message.length > 2000
+    ) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: "Message invalide" })
+      };
+    }
+
+    const store = getStore("nexus-messages");
+    const id = crypto.randomUUID();
+
+    await store.setJSON(`messages/${id}`, {
+      id,
+      pseudo: pseudo.trim(),
+      message: message.trim(),
+      date: new Date().toISOString(),
+      status: "unread"
+    });
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        success: true,
+        message: "Message enregistré !"
+      })
+    };
+  } catch (error) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: "Erreur du serveur" })
+    };
+  }
 };
