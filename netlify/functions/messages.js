@@ -259,7 +259,7 @@ export default async (req) => {
       error: "Action inconnue."
     }, 400);
 
-  } catch (error) {
+    } catch (error) {
     console.error("Erreur NEXUS AI :", error);
 
     return json({
