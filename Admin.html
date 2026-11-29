@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS AI - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial;padding:20px}
+h1{color:#38bdf8}
+.panel{max-width:600px;margin:auto}
+.card{background:#111c30;border:1px solid #263c59;border-radius:15px;padding:20px;margin-top:20px}
+input,textarea{width:100%;padding:14px;background:#081323;color:white;border:1px solid #29415f;border-radius:10px;margin-top:10px}
+button{background:#168eea;color:white;border:0;padding:14px;border-radius:10px;width:100%;margin-top:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>✦ NEXUS AI</h1>
+<p>Centre de contrôle administrateur</p>
+<div class="card">
+<h2>Connexion administrateur</h2>
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+<p id="status"></p>
+</div>
+<div class="card" id="dashboard" hidden>
+<h2>Messagerie</h2>
+<p>Le panneau de discussion sera connecté à Firebase prochainement.</p>
+</div>
+</div>
+<script>
+function login(){
+document.getElementById("status").textContent=
+document.getElementById("password").value==="NEXUS2026"
+?"Connexion de démonstration réussie."
+:"Mot de passe incorrect.";
+if(document.getElementById("password").value==="NEXUS2026"){
+document.getElementById("dashboard").hidden=false;
+}
+}
+</script>
+</body>
+</html>
