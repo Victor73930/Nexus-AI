@@ -73,7 +73,6 @@ export const handler = async (event) => {
     const data = JSON.parse(event.body || "{}");
     const action = data.action;
 
-    // CRÉATION DE COMPTE
     if (action === "register") {
       const pseudo = String(data.pseudo || "").trim();
       const password = String(data.password || "");
@@ -122,7 +121,6 @@ export const handler = async (event) => {
       });
     }
 
-    // CONNEXION
     if (action === "login") {
       const pseudo = String(data.pseudo || "").trim();
       const password = String(data.password || "");
@@ -165,7 +163,6 @@ export const handler = async (event) => {
       });
     }
 
-    // ACTIONS NÉCESSITANT UNE CONNEXION
     const auth = await authenticate(event);
 
     if (!auth) {
@@ -176,7 +173,6 @@ export const handler = async (event) => {
 
     const { user, userKey, token } = auth;
 
-    // CHARGER LES MESSAGES
     if (action === "load") {
       const messages = await conversations.get(user.id, {
         type: "json"
@@ -188,7 +184,6 @@ export const handler = async (event) => {
       });
     }
 
-    // ENVOYER UN MESSAGE
     if (action === "send") {
       const message = String(data.message || "").trim();
 
@@ -223,7 +218,6 @@ export const handler = async (event) => {
       });
     }
 
-    // SUPPRIMER LE COMPTE
     if (action === "delete") {
       await users.delete(userKey);
       await conversations.delete(user.id);
@@ -245,3 +239,4 @@ export const handler = async (event) => {
     });
   }
 };
+    
