@@ -1,61 +1,673 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXUS AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;background:#080d18;color:white;
-  font-family:Arial,sans-serif;
-  display:flex;justify-content:center;
-  min-height:100vh;
+* {
+  box-sizing: border-box;
 }
-main{width:100%;max-width:500px;padding:25px}
-header{text-align:center;margin:35px 0}
-.logo{font-size:45px}
-h1{color:#38bdf8;letter-spacing:4px}
-p{color:#9caec5}
-.chat{
-  background:#111c30;border:1px solid #263c59;
-  border-radius:18px;padding:20px;margin-top:30px
+
+body {
+  margin: 0;
+  background: #080f20;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
 }
-input{
-  width:100%;padding:16px;border-radius:12px;
-  border:1px solid #29415f;background:#081323;
-  color:white;font-size:16px;margin-top:12px
+
+header {
+  background: #101d38;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #263d65;
 }
-button{
-  width:100%;padding:15px;margin-top:15px;
-  border:0;border-radius:12px;
-  background:#168eea;color:white;
-  font-weight:bold;font-size:16px
+
+header h1 {
+  margin: 0;
+  color: #58aaff;
+  letter-spacing: 3px;
 }
-small{display:block;text-align:center;color:#71849e;margin-top:25px}
+
+.creator {
+  margin-top: 8px;
+  color: #a9bad5;
+  font-size: 13px;
+}
+
+main {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 15px;
+}
+
+.panel {
+  background: #111e37;
+  border: 1px solid #263d65;
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  color: #68b5ff;
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  background: #081329;
+  border: 1px solid #344d76;
+  border-radius: 9px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 17px;
+  background: #247fe0;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:active {
+  opacity: .75;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.full {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.secondary {
+  background: #263b5d;
+}
+
+.danger {
+  background: #a93445;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  background: #0a1730;
+  padding: 9px;
+  border-radius: 10px;
+}
+
+.account-name {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  background: #a93445;
+  padding: 10px 14px;
+  font-size: 19px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#messages {
+  height: 360px;
+  overflow-y: auto;
+  background: #081329;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 15px 0;
+}
+
+.message {
+  background: #172b4b;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.message.mine {
+  background: #164b82;
+  margin-left: 30px;
+}
+
+.message .date {
+  display: block;
+  font-size: 11px;
+  color: #b7c8df;
+  margin-top: 7px;
+}
+
+.send-area {
+  display: flex;
+  gap: 8px;
+}
+
+.send-area input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.send-area button {
+  margin: 0;
+}
+
+.notice {
+  text-align: center;
+  color: #a9bad5;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+#status {
+  color: #91c9ff;
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.tabs button {
+  flex: 1;
+}
+
+.selected {
+  background: #3999f5;
+}
+
+.top-chat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.top-chat h2 {
+  margin: 0;
+}
+
+@media(max-width: 450px) {
+  main {
+    margin: 15px auto;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  #messages {
+    height: 330px;
+  }
+}
 </style>
 </head>
+
 <body>
-<main>
+
 <header>
-<div class="logo">✦</div>
-<h1>NEXUS AI</h1>
-<p>Votre assistant intelligent créé par : Victor 😁🤪</p>
+  <h1>NEXUS AI</h1>
+  <div class="creator">Cette IA a été créée par Victor 😁🤪</div>
 </header>
-<section class="chat">
-<h2>Bienvenue 👋</h2>
-<p>Choisis un pseudo pour commencer à discuter.</p>
-<input id="pseudo" maxlength="20" placeholder="Votre pseudo">
-<button onclick="startChat()">Commencer à discuter</button>
-</section>
-<small> NEXUS AI · Assistant communautaire</small>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section id="home">
+
+    <div class="panel">
+      <h2>👤 Mes comptes</h2>
+
+      <div id="accountList"></div>
+
+      <button class="full" onclick="showLogin()">
+        + Ajouter / se connecter à un compte
+      </button>
+    </div>
+
+  </section>
+
+  <!-- CONNEXION / INSCRIPTION -->
+  <section id="auth" class="hidden">
+
+    <div class="panel">
+      <h2 id="authTitle">Connexion</h2>
+
+      <div class="tabs">
+        <button id="loginTab" class="selected"
+          onclick="setMode('login')">
+          Connexion
+        </button>
+
+        <button id="registerTab" class="secondary"
+          onclick="setMode('register')">
+          Créer un compte
+        </button>
+      </div>
+
+      <input id="pseudo" maxlength="20"
+        placeholder="Ton pseudo"
+        autocomplete="username">
+
+      <input id="password" type="password"
+        placeholder="Ton mot de passe"
+        autocomplete="current-password">
+
+      <button id="authButton" class="full"
+        onclick="authenticate()">
+        Se connecter
+      </button>
+
+      <button class="full secondary"
+        onclick="showHome()">
+        Retour
+      </button>
+
+      <div id="status"></div>
+    </div>
+
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat" class="hidden">
+
+    <div class="panel">
+
+      <div class="top-chat">
+        <h2 id="welcome"></h2>
+
+        <button class="secondary"
+          onclick="logout()">
+          Déconnexion
+        </button>
+      </div>
+
+      <div id="messages"></div>
+
+      <div class="send-area">
+        <input id="messageInput"
+          maxlength="2000"
+          placeholder="Écris ton message...">
+
+        <button id="sendButton"
+          onclick="sendMessage()">
+          Envoyer
+        </button>
+      </div>
+
+      <div class="notice">
+        Les réponses peuvent prendre un peu de temps.
+        Merci pour ta patience !
+      </div>
+
+      <div id="chatStatus" class="notice"></div>
+
+      <button class="full danger"
+        onclick="deleteCurrentAccount()">
+        Supprimer définitivement mon compte
+      </button>
+
+    </div>
+
+  </section>
+
 </main>
+
 <script>
-function startChat(){
- const pseudo=document.getElementById("pseudo").value.trim();
- if(!pseudo){alert("Entre un pseudo !");return;}
- alert("Bienvenue "+pseudo+" ! La messagerie arrive bientôt.");
+const API = "/.netlify/functions/messages";
+
+let currentToken = null;
+let currentPseudo = null;
+let mode = "login";
+let sending = false;
+
+function getAccounts() {
+  try {
+    return JSON.parse(localStorage.getItem("nexusAccounts") || "[]");
+  } catch {
+    return [];
+  }
 }
+
+function saveAccounts(accounts) {
+  localStorage.setItem("nexusAccounts", JSON.stringify(accounts));
+}
+
+async function api(action, data = {}, token = null) {
+  const headers = {
+    "Content-Type": "application/json"
+  };
+
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const response = await fetch(API, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ action, ...data })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Une erreur est survenue.");
+  }
+
+  return result;
+}
+
+function show(id) {
+  ["home", "auth", "chat"].forEach(name => {
+    document.getElementById(name).classList.toggle(
+      "hidden",
+      name !== id
+    );
+  });
+}
+
+function showHome() {
+  show("home");
+  renderAccounts();
+}
+
+function showLogin() {
+  show("auth");
+  setMode("login");
+  document.getElementById("pseudo").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("status").textContent = "";
+}
+
+function setMode(newMode) {
+  mode = newMode;
+
+  document.getElementById("authTitle").textContent =
+    mode === "login" ? "Connexion" : "Créer un compte";
+
+  document.getElementById("authButton").textContent =
+    mode === "login" ? "Se connecter" : "Créer mon compte";
+
+  document.getElementById("loginTab").className =
+    mode === "login" ? "selected" : "secondary";
+
+  document.getElementById("registerTab").className =
+    mode === "register" ? "selected" : "secondary";
+
+  document.getElementById("password").value = "";
+}
+
+function renderAccounts() {
+  const list = document.getElementById("accountList");
+  const accounts = getAccounts();
+
+  list.innerHTML = "";
+
+  if (accounts.length === 0) {
+    list.textContent = "Aucun compte enregistré sur cet appareil.";
+    return;
+  }
+
+  accounts.forEach(pseudo => {
+    const line = document.createElement("div");
+    line.className = "account";
+
+    const select = document.createElement("button");
+    select.className = "account-name";
+    select.textContent = "👤 " + pseudo;
+
+    select.onclick = () => {
+      showLogin();
+      document.getElementById("pseudo").value = pseudo;
+    };
+
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.title = "Supprimer ce compte";
+
+    remove.onclick = async () => {
+      const confirmed = confirm(
+        "Supprimer définitivement le compte " + pseudo + " ?"
+      );
+
+      if (!confirmed) return;
+
+      const password = prompt(
+        "Entre le mot de passe de ce compte pour confirmer sa suppression :"
+      );
+
+      if (password === null) return;
+
+      try {
+        const login = await api("login", {
+          pseudo,
+          password
+        });
+
+        await api("delete", {}, login.token);
+
+        saveAccounts(
+          getAccounts().filter(
+            p => p.toLowerCase() !== pseudo.toLowerCase()
+          )
+        );
+
+        showHome();
+        alert("Compte supprimé !");
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    line.appendChild(select);
+    line.appendChild(remove);
+    list.appendChild(line);
+  });
+}
+
+async function authenticate() {
+  const pseudo = document.getElementById("pseudo").value.trim();
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("status");
+  const button = document.getElementById("authButton");
+
+  if (!pseudo || !password) {
+    status.textContent = "Remplis les deux champs.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Connexion en cours...";
+
+  try {
+    const result = await api(mode === "login" ? "login" : "register", {
+      pseudo,
+      password
+    });
+
+    currentToken = result.token;
+    currentPseudo = result.pseudo;
+
+    const accounts = getAccounts();
+
+    if (!accounts.some(
+      p => p.toLowerCase() === currentPseudo.toLowerCase()
+    )) {
+      accounts.push(currentPseudo);
+      saveAccounts(accounts);
+    }
+
+    document.getElementById("password").value = "";
+
+    await openChat();
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function openChat() {
+  show("chat");
+
+  document.getElementById("welcome").textContent =
+    "Bonjour " + currentPseudo + " !";
+
+  document.getElementById("chatStatus").textContent =
+    "Chargement de la conversation...";
+
+  document.getElementById("messages").innerHTML = "";
+
+  try {
+    const result = await api("load", {}, currentToken);
+
+    result.messages.forEach(message => {
+      displayMessage(message);
+    });
+
+    document.getElementById("chatStatus").textContent = "";
+  } catch (error) {
+    document.getElementById("chatStatus").textContent =
+      error.message;
+  }
+}
+
+function displayMessage(message) {
+  const container = document.getElementById("messages");
+
+  const item = document.createElement("div");
+  item.className = "message";
+
+  const author = document.createElement("strong");
+  author.textContent = message.pseudo || currentPseudo;
+
+  const content = document.createElement("div");
+  content.textContent = message.message;
+
+  const date = document.createElement("span");
+  date.className = "date";
+
+  date.textContent = message.date
+    ? new Date(message.date).toLocaleString("fr-FR")
+    : "";
+
+  item.appendChild(author);
+  item.appendChild(content);
+  item.appendChild(date);
+
+  container.appendChild(item);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendMessage() {
+  if (sending) return;
+
+  const input = document.getElementById("messageInput");
+  const button = document.getElementById("sendButton");
+  const status = document.getElementById("chatStatus");
+
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  sending = true;
+  button.disabled = true;
+  status.textContent = "Envoi du message...";
+
+  try {
+    const result = await api("send", {
+      message
+    }, currentToken);
+
+    displayMessage(result.message);
+
+    input.value = "";
+    status.textContent = "Message envoyé !";
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    sending = false;
+    button.disabled = false;
+  }
+}
+
+async function deleteCurrentAccount() {
+  const confirmed = confirm(
+    "Attention : veux-tu vraiment supprimer définitivement ton compte et ses conversations ?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api("delete", {}, currentToken);
+
+    saveAccounts(
+      getAccounts().filter(
+        p => p.toLowerCase() !== currentPseudo.toLowerCase()
+      )
+    );
+
+    currentToken = null;
+    currentPseudo = null;
+
+    alert("Compte supprimé !");
+    showHome();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function logout() {
+  currentToken = null;
+  currentPseudo = null;
+  showHome();
+}
+
+document.getElementById("messageInput").addEventListener(
+  "keydown",
+  event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
+  }
+);
+
+showHome();
 </script>
+
 </body>
-</html>
+  </html>
+  
