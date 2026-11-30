@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI — Administration</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f20;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{background:#101d38;padding:20px 12px;text-align:center;border-bottom:1px solid #263d65}
+h1{margin:0;color:#58aaff;letter-spacing:3px}
+main{width:100%;max-width:850px;margin:0 auto;padding:16px}
+.panel,.conversation{background:#111e37;border:1px solid #263d65;border-radius:14px;padding:18px;margin-bottom:14px}
+h2{color:#68b5ff;font-size:19px;margin:0 0 14px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#081329;border:1px solid #344d76;border-radius:8px;color:#fff;font:inherit}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:8px;padding:11px 15px;background:#247fe0;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.secondary{background:#263b5d}
+.full{width:100%;margin-top:8px}
+.status{color:#91c9ff;font-size:13px;white-space:pre-wrap;margin-top:10px}
+.message{background:#172b4b;padding:10px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
+.date{display:block;color:#b7c8df;font-size:11px;margin-top:5px}
+.conversation-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.empty{color:#b7c8df;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>NEXUS AI — ADMIN</h1></header>
+<main>
+  <section id="loginPanel" class="panel">
+    <h2>Connexion administrateur</h2>
+    <input id="adminPassword" type="password" placeholder="Mot de passe administrateur" autocomplete="current-password">
+    <button id="loginButton" class="full">Se connecter</button>
+    <div id="loginStatus" class="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <div class="conversation-top">
+        <h2>Conversations</h2>
+        <div>
+          <button id="refreshButton">Actualiser</button>
+          <button id="logoutButton" class="secondary">Déconnexion</button>
+        </div>
+      </div>
+      <div id="dashboardStatus" class="status"></div>
+    </div>
+    <div id="conversationList"></div>
+  </section>
+</main>
+<script>
+const API = "/.netlify/functions/messages";
+let adminToken = sessionStorage.getItem("nexusAdminToken") || "";
+
+async function api(action, data = {}) {
+  const headers = {"Content-Type":"application/json"};
+  if (adminToken) headers.Authorization = "Bearer " + adminToken;
+  const response = await fetch(API, {
+    method:"POST",
+    headers,
+    body:JSON.stringify({action,...data})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Erreur du serveur.");
+  return result;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function showDashboard(visible) {
+  document.getElementById("loginPanel").classList.toggle("hidden", visible);
+  document.getElementById("dashboard").classList.toggle("hidden", !visible);
+}
+
+async function login() {
+  const button = document.getElementById("loginButton");
+  const status = document.getElementById("loginStatus");
+  button.disabled = true;
+  status.textContent = "Connexion...";
+  try {
+    const result = await api("admin-login", {
+      password:document.getElementById("adminPassword").value
+    });
+    adminToken = result.token;
+    sessionStorage.setItem("nexusAdminToken", adminToken);
+    document.getElementById("adminPassword").value = "";
+    showDashboard(true);
+    await refresh();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function refresh() {
+  const status = document.getElementById("dashboardStatus");
+  const list = document.getElementById("conversationList");
+  status.textContent = "Chargement des conversations...";
+  list.replaceChildren();
+  try {
+    const result = await api("admin-list");
+    const conversations = result.conversations || [];
+    status.textContent = conversations.length + " compte(s)";
+    if (!conversations.length) {
+      list.appendChild(el("div","panel empty","Aucun compte pour le moment."));
+      return;
+    }
+
+    for (const conversation of conversations) {
+      const card = el("section","conversation");
+      const top = el("div","conversation-top");
+      top.appendChild(el("h2","", "👤 " + conversation.pseudo));
+      top.appendChild(el("span","status", (conversation.messages || []).length + " message(s)"));
+      card.appendChild(top);
+
+      const history = el("div","");
+      for (const message of (conversation.messages || [])) {
+        const item = el("div","message");
+        item.appendChild(el("strong","",message.pseudo || "Utilisateur"));
+        item.appendChild(el("div","",message.message || ""));
+        item.appendChild(el("span","date",message.date ? new Date(message.date).toLocaleString("fr-FR") : ""));
+        history.appendChild(item);
+      }
+      if (!conversation.messages?.length) {
+        history.appendChild(el("p","empty","Aucun message envoyé."));
+      }
+      card.appendChild(history);
+
+      const reply = document.createElement("textarea");
+      reply.maxLength = 2000;
+      reply.placeholder = "Écrire une réponse...";
+      card.appendChild(reply);
+
+      const send = el("button","full","Envoyer la réponse");
+      send.addEventListener("click", async () => {
+        const message = reply.value.trim();
+        if (!message) return;
+        send.disabled = true;
+        try {
+          await api("admin-reply", {
+            userId:conversation.userId,
+            message
+          });
+          reply.value = "";
+          await refresh();
+        } catch (error) {
+          status.textContent = error.message;
+          send.disabled = false;
+        }
+      });
+      card.appendChild(send);
+      list.appendChild(card);
+    }
+  } catch (error) {
+    status.textContent = error.message;
+    if (error.message.includes("Accès administrateur")) logout();
+  }
+}
+
+function logout() {
+  adminToken = "";
+  sessionStorage.removeItem("nexusAdminToken");
+  showDashboard(false);
+  document.getElementById("loginStatus").textContent = "Déconnecté.";
+}
+
+document.getElementById("loginButton").addEventListener("click", login);
+document.getElementById("adminPassword").addEventListener("keydown", e => {
+  if (e.key === "Enter") login();
+});
+document.getElementById("refreshButton").addEventListener("click", refresh);
+document.getElementById("logoutButton").addEventListener("click", logout);
+
+if (adminToken) {
+  showDashboard(true);
+  refresh();
+} else {
+  showDashboard(false);
+}
+</script>
+</body>
+</html>
