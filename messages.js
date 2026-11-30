@@ -331,10 +331,9 @@ export default async function handler(req) {
     }
 
     return json({ error: "Action inconnue." }, 400);
-  } catch (error) {
+    } catch (error) {
     console.error("Erreur NEXUS AI :", error);
     return json({
-      error: "Erreur interne du serveur. Réessaie plus tard."
+      error: "Diagnostic : " + (error?.name || "Erreur") + " — " + (error?.message || "Erreur inconnue")
     }, 500);
   }
-}
