@@ -1,3 +1,4 @@
+
 import { getStore } from "@netlify/blobs";
 import {
   randomBytes,
@@ -27,21 +28,28 @@ function hashToken(token) {
 function safeEqualText(a, b) {
   const left = Buffer.from(String(a));
   const right = Buffer.from(String(b));
-  return left.length === right.length && timingSafeEqual(left, right);
+
+  return left.length === right.length &&
+    timingSafeEqual(left, right);
 }
 
 async function createSession(store, details) {
   const token = randomBytes(32).toString("hex");
+
   await store.setJSON("sessions/" + hashToken(token), {
     ...details,
     expiresAt: Date.now() + SESSION_DURATION
   });
+
   return token;
 }
 
 async function authenticate(req, store) {
   const header = req.headers.get("authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const token = header.startsWith("Bearer ")
+    ? header.slice(7)
+    : "";
+
   if (!token || token.length > 200) return null;
 
   const key = "sessions/" + hashToken(token);
@@ -56,14 +64,17 @@ async function authenticate(req, store) {
 }
 
 async function readMessages(store, userId) {
-  const messages = await store.get("conversations/" + userId, {
-    type: "json"
-  });
+  const messages = await store.get(
+    "conversations/" + userId,
+    { type: "json" }
+  );
+
   return Array.isArray(messages) ? messages : [];
 }
 
 function validUserId(value) {
-  return typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+  return typeof value === "string" &&
+    /^[a-f0-9]{32}$/.test(value);
 }
 
 export default async function handler(req) {
@@ -72,6 +83,7 @@ export default async function handler(req) {
   }
 
   let data;
+
   try {
     data = await req.json();
   } catch {
@@ -101,6 +113,7 @@ export default async function handler(req) {
 
       const salt = randomBytes(16).toString("hex");
       const passwordHash = scryptSync(password, salt, 64).toString("hex");
+
       const user = {
         id: randomBytes(16).toString("hex"),
         pseudo,
@@ -109,15 +122,20 @@ export default async function handler(req) {
         createdAt: new Date().toISOString()
       };
 
-      const result = await store.setJSON(
-        "users/" + pseudo.toLowerCase(),
-        user,
-        { onlyIfNew: true }
-      );
+      const userKey = "users/" + pseudo.toLowerCase();
 
-      if (!result.modified) {
-        return json({ error: "Ce pseudo est déjà utilisé." }, 409);
+      // Vérification du pseudo
+      const existingUser = await store.get(userKey, {
+        type: "json"
+      });
+
+      if (existingUser !== null) {
+        return json({
+          error: "Ce pseudo est déjà utilisé."
+        }, 409);
       }
+
+      await store.setJSON(userKey, user);
 
       const token = await createSession(store, {
         role: "user",
@@ -137,8 +155,11 @@ export default async function handler(req) {
       const pseudo = String(data.pseudo || "").trim();
       const password = String(data.password || "");
 
-      if (!/^[a-zA-Z0-9_-]{3,20}$/.test(pseudo) ||
-          !password || password.length > 128) {
+      if (
+        !/^[a-zA-Z0-9_-]{3,20}$/.test(pseudo) ||
+        !password ||
+        password.length > 128
+      ) {
         return json({
           error: "Pseudo ou mot de passe incorrect."
         }, 401);
@@ -158,8 +179,10 @@ export default async function handler(req) {
       const submittedHash = scryptSync(password, user.salt, 64);
       const savedHash = Buffer.from(user.passwordHash, "hex");
 
-      if (savedHash.length !== submittedHash.length ||
-          !timingSafeEqual(submittedHash, savedHash)) {
+      if (
+        savedHash.length !== submittedHash.length ||
+        !timingSafeEqual(submittedHash, savedHash)
+      ) {
         return json({
           error: "Pseudo ou mot de passe incorrect."
         }, 401);
@@ -180,7 +203,9 @@ export default async function handler(req) {
 
     // CONNEXION ADMINISTRATEUR
     if (action === "admin-login") {
-      const adminPassword = process.env.NEXUS_ADMIN_PASSWORD || "";
+      const adminPassword =
+        process.env.NEXUS_ADMIN_PASSWORD || "";
+
       const suppliedPassword = String(data.password || "");
 
       if (!adminPassword) {
@@ -189,27 +214,47 @@ export default async function handler(req) {
         }, 503);
       }
 
-      if (!suppliedPassword || !safeEqualText(suppliedPassword, adminPassword)) {
-        return json({ error: "Mot de passe administrateur incorrect." }, 401);
+      if (
+        !suppliedPassword ||
+        !safeEqualText(suppliedPassword, adminPassword)
+      ) {
+        return json({
+          error: "Mot de passe administrateur incorrect."
+        }, 401);
       }
 
-      const token = await createSession(store, { role: "admin" });
+      const token = await createSession(store, {
+        role: "admin"
+      });
+
       return json({ success: true, token });
     }
 
-    // ACTIONS UTILISATEUR : SESSION OBLIGATOIRE
+    // ACTIONS UTILISATEUR
     if (["load", "send", "delete"].includes(action)) {
       const auth = await authenticate(req, store);
 
-      if (!auth || auth.role !== "user" || !validUserId(auth.userId)) {
-        return json({ error: "Connecte-toi pour continuer." }, 401);
+      if (
+        !auth ||
+        auth.role !== "user" ||
+        !validUserId(auth.userId)
+      ) {
+        return json({
+          error: "Connecte-toi pour continuer."
+        }, 401);
       }
 
-      const userKey = "users/" + String(auth.pseudo).toLowerCase();
-      const user = await store.get(userKey, { type: "json" });
+      const userKey =
+        "users/" + String(auth.pseudo).toLowerCase();
+
+      const user = await store.get(userKey, {
+        type: "json"
+      });
 
       if (!user || user.id !== auth.userId) {
-        return json({ error: "Compte introuvable. Reconnecte-toi." }, 401);
+        return json({
+          error: "Compte introuvable. Reconnecte-toi."
+        }, 401);
       }
 
       if (action === "load") {
@@ -223,10 +268,13 @@ export default async function handler(req) {
         const message = String(data.message || "").trim();
 
         if (!message || message.length > 2000) {
-          return json({ error: "Le message doit contenir de 1 à 2000 caractères." }, 400);
+          return json({
+            error: "Le message doit contenir de 1 à 2000 caractères."
+          }, 400);
         }
 
         const messages = await readMessages(store, user.id);
+
         const newMessage = {
           id: randomBytes(16).toString("hex"),
           pseudo: user.pseudo,
@@ -236,36 +284,52 @@ export default async function handler(req) {
         };
 
         messages.push(newMessage);
+
         await store.setJSON(
           "conversations/" + user.id,
           messages.slice(-MAX_MESSAGES)
         );
 
-        return json({ success: true, message: newMessage });
+        return json({
+          success: true,
+          message: newMessage
+        });
       }
 
       if (action === "delete") {
         await store.delete(userKey);
         await store.delete("conversations/" + user.id);
         await store.delete(auth.sessionKey);
-        return json({ success: true, message: "Compte supprimé." });
+
+        return json({
+          success: true,
+          message: "Compte supprimé."
+        });
       }
     }
 
-    // ACTIONS ADMINISTRATEUR : SESSION ADMIN OBLIGATOIRE
+    // ACTIONS ADMINISTRATEUR
     if (["admin-list", "admin-reply"].includes(action)) {
       const auth = await authenticate(req, store);
 
       if (!auth || auth.role !== "admin") {
-        return json({ error: "Accès administrateur requis." }, 401);
+        return json({
+          error: "Accès administrateur requis."
+        }, 401);
       }
 
       if (action === "admin-list") {
-        const { blobs } = await store.list({ prefix: "users/" });
+        const { blobs } = await store.list({
+          prefix: "users/"
+        });
+
         const conversations = [];
 
         for (const blob of blobs) {
-          const user = await store.get(blob.key, { type: "json" });
+          const user = await store.get(blob.key, {
+            type: "json"
+          });
+
           if (!user || !validUserId(user.id)) continue;
 
           conversations.push({
@@ -281,7 +345,10 @@ export default async function handler(req) {
           return bDate.localeCompare(aDate);
         });
 
-        return json({ success: true, conversations });
+        return json({
+          success: true,
+          conversations
+        });
       }
 
       if (action === "admin-reply") {
@@ -289,18 +356,28 @@ export default async function handler(req) {
         const message = String(data.message || "").trim();
 
         if (!validUserId(userId)) {
-          return json({ error: "Compte destinataire invalide." }, 400);
+          return json({
+            error: "Compte destinataire invalide."
+          }, 400);
         }
 
         if (!message || message.length > 2000) {
-          return json({ error: "La réponse doit contenir de 1 à 2000 caractères." }, 400);
+          return json({
+            error: "La réponse doit contenir de 1 à 2000 caractères."
+          }, 400);
         }
 
-        const { blobs } = await store.list({ prefix: "users/" });
+        const { blobs } = await store.list({
+          prefix: "users/"
+        });
+
         let recipient = null;
 
         for (const blob of blobs) {
-          const candidate = await store.get(blob.key, { type: "json" });
+          const candidate = await store.get(blob.key, {
+            type: "json"
+          });
+
           if (candidate?.id === userId) {
             recipient = candidate;
             break;
@@ -308,10 +385,13 @@ export default async function handler(req) {
         }
 
         if (!recipient) {
-          return json({ error: "Ce compte n'existe plus." }, 404);
+          return json({
+            error: "Ce compte n'existe plus."
+          }, 404);
         }
 
         const messages = await readMessages(store, userId);
+
         const newMessage = {
           id: randomBytes(16).toString("hex"),
           pseudo: "NEXUS AI",
@@ -321,21 +401,32 @@ export default async function handler(req) {
         };
 
         messages.push(newMessage);
+
         await store.setJSON(
           "conversations/" + userId,
           messages.slice(-MAX_MESSAGES)
         );
 
-        return json({ success: true, message: newMessage });
+        return json({
+          success: true,
+          message: newMessage
+        });
       }
     }
 
-        return json({ error: "Action inconnue." }, 400);
+    return json({
+      error: "Action inconnue."
+    }, 400);
 
   } catch (error) {
     console.error("Erreur NEXUS AI :", error);
+
     return json({
-      error: "Diagnostic : " + (error?.name || "Erreur") + " — " + (error?.message || "Erreur inconnue")
+      error:
+        "Diagnostic : " +
+        (error?.name || "Erreur") +
+        " — " +
+        (error?.message || "Erreur inconnue")
     }, 500);
   }
 }
